@@ -27,12 +27,20 @@ jobs:
       - name: Load image into Minikube
         run: minikube image load cake-service:latest
 
+    #   - name: Create test deployment
+    #     run: |
+    #       kubectl create deployment cake-service \
+    #         --image=cake-service:latest \
+    #         --dry-run=client -o yaml | kubectl apply -f -
       - name: Create test deployment
         run: |
           kubectl create deployment cake-service \
             --image=cake-service:latest \
             --dry-run=client -o yaml | kubectl apply -f -
 
+          kubectl patch deployment cake-service \
+            -p '{"spec":{"template":{"spec":{"containers":[{"name":"cake-service","imagePullPolicy":"Never"}]}}}}'
+            
       - name: Verify deployment
         run: |
           kubectl rollout status deployment/cake-service --timeout=120s
